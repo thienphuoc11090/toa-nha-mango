@@ -1,5 +1,7 @@
 # Tòa nhà Mango
 
+Xem trang: https://toa-nha-mango.thienphuoc11090.workers.dev
+
 Game mô phỏng doanh nghiệp MangoTrip. Trang tĩnh, không cần build, không có máy chủ hay dữ liệu khách hàng.
 
 - `public/`: toàn bộ trang web
