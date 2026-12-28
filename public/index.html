@@ -32,19 +32,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .ctl button[aria-pressed=true]{background:var(--mango);color:var(--ink)}
 .ctl svg{width:18px;height:18px;display:block;margin:auto;fill:currentColor}
 #kpi{grid-column:1/-1;display:flex;gap:2px 18px;font-size:14px;flex-wrap:wrap}
+#kpi{align-items:center}#real{order:9;margin-left:auto;min-height:44px;margin-block:-6px;padding:0 12px;border-radius:12px;background:var(--hot);color:#fff;font-weight:700;font-size:14px}
+#app:not(.real) .rl{display:none}#app.real :is(#auto,#pause,#speed,#clock,#kpi>span:not(.rl)){display:none}#app.real #real{background:var(--leaf2)}#app.real #kpi{gap:2px 10px}#app.real .tag.now{background:var(--mango);color:var(--ink)}#fresh{font-size:14px;color:#cfe3d3;white-space:nowrap}
 #kpi b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:18px;line-height:1;margin-left:4px}
 </style>
 <div id="app" data-q="1">
 <header id="hud">
   <div class="b" id="qn">Quý 1</div>
-  <div id="clock" role="progressbar" aria-label="Thời gian đã qua trong quý"><i></i></div>
+  <div id="clock" role="progressbar" aria-label="Thời gian đã qua trong quý"><i></i></div><div id="fresh" class="rl"></div>
   <div class="ctl">
     <button id="auto" aria-pressed="true">Tự chạy</button>
     <button id="pause" aria-pressed="false" aria-label="Tạm dừng"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
     <button id="speed" aria-label="Tốc độ">1×</button>
+    <button id="rf" class="rl">Làm mới</button>
     <button id="book">Sổ tay</button>
   </div>
-  <div id="kpi"><span id="yr" hidden>Năm<b>1</b></span><span>Quỹ<b id="k1">0</b></span><span>Uy tín<b id="k2">0</b></span><span>Hồ sơ xong<b id="k3">0</b></span></div>
+  <div id="kpi"><button id="real" hidden>Việc thật</button><span id="yr" hidden>Năm<b>1</b></span><span>Quỹ<b id="k1">0</b></span><span>Uy tín<b id="k2">0</b></span><span>Hồ sơ xong<b id="k3">0</b></span><span class="rl">Đang mở<b id="k4">0</b></span><span class="rl">Cần thúc<b id="k5">0</b></span><span class="rl">Ký tháng này<b id="k6">–</b></span></div>
 </header>
 
 <style>
@@ -55,6 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .tag.wide{max-width:none;white-space:nowrap}
 .tag i{position:absolute;left:0;bottom:0;height:3px;background:#2f8a4e;width:0}
 .tag em{font-style:normal;display:inline-block;margin-left:4px;padding:0 5px;border-radius:6px;background:var(--hot);color:#fff}
+.tag em.ok{background:#2f7d4f}
 .tag.sop{background:#d8f0c4}
 .tag.now{background:var(--hot);color:#fff}.tag.now i{background:var(--mango)}
 .tag.aim{background:var(--mango)}
@@ -92,6 +96,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #card{background:var(--cream);color:var(--ink);border-radius:14px;padding:9px 13px 11px;height:136px;overflow:auto}
 #card h2{font-size:18px;display:flex;justify-content:space-between;gap:8px}
 #card h2 span{color:#a33a00;white-space:nowrap}
+#card h2 u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#card .al{color:#b3261e}#card .sm{font-size:14px;font-weight:500;overflow-wrap:anywhere}
 #card p{margin:3px 0 0;font-size:15px;line-height:1.36;font-weight:600}
 #steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 #steps span{font-size:13px;font-weight:600;line-height:1.2;border-radius:7px;padding:4px 7px;background:#ecdcb2;color:#4f4a37}
@@ -129,6 +134,9 @@ dialog::backdrop{background:rgba(6,34,26,.62)}
 .shop em{display:block;font-style:normal;font-size:13px;color:#a33a00}
 .shop button{min-height:44px;border-radius:10px;padding:2px 9px;background:var(--leaf);color:#fff;font-size:13px;font-weight:600;line-height:1.25}
 .shop button:disabled{background:#e9ddbb;color:#6b6a55;cursor:default}
+.jobs{display:grid;gap:7px;margin-top:8px}.jobs button{display:grid;gap:2px;text-align:left;background:#fff;border-radius:12px;padding:9px 13px;overflow-wrap:anywhere}.jobs span{font-weight:600;font-size:15px}.jobs .al span{color:#b3261e}
+#lf{display:grid;gap:6px;margin-top:10px}#lf input{font:inherit;min-height:48px;border:2px solid var(--leaf);border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}
+#dlg .in>details{background:#fff;border-radius:12px;margin-top:12px;padding:0 14px}#dlg .in>details summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#dlg .in>details ul{margin:0 0 12px;padding-left:18px}
 .bk details{background:#fff;border-radius:12px;margin-top:6px;padding:0 14px}
 .bk summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .bk ul{margin:0 0 12px;padding-left:18px}
@@ -147,6 +155,7 @@ dialog::backdrop{background:rgba(6,34,26,.62)}
 <script src="data.js"></script>
 <script src="sim.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="real.js"></script>
 <script src="world.js"></script>
 <script src="ui.js"></script>
 </body>

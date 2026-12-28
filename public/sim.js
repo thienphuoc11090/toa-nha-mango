@@ -54,8 +54,8 @@ function move(dt){
   const que=S.docs.filter(d=>d.at==k&&d.st=='queue');
   r.w.forEach((w,i)=>{w.t+=dt;
    if(w.st=='cup'){if(w.t>=w.T*2+3){w.st='sit';w.t=0}}
-   else if(w.st=='work'){const d=doc(w.d);if(!d){w.st='sit';w.t=0}else if(w.t>=w.T){w.st='sit';w.t=0;d.i++;d.age=0;d.wi=i;if(d.i>=d.s.length)done(d);else if(r.sop)order(d,d.s[d.i][0]);else d.st='wait'}}
-   if(w.st=='sit'){const at=que.findIndex(d=>can(k,i,d));if(at>=0){const d=que.splice(at,1)[0];d.st='work';d.wi=i;Object.assign(w,{st:'work',d:d.id,t:0,T:WORK*(r.sop?.7:1)});emit('work',{k,d})}
+   else if(w.st=='work'){const d=doc(w.d);if(!d){w.st='sit';w.t=0}else if(S.real){if(w.t>=w.T||d.at!=k){w.st='sit';w.t=-2-Math.random()*4;if(d.st=='work'){d.st='queue';S.docs.push(S.docs.splice(S.docs.indexOf(d),1)[0])}}}else if(w.t>=w.T){w.st='sit';w.t=0;d.i++;d.age=0;d.wi=i;if(d.i>=d.s.length)done(d);else if(r.sop)order(d,d.s[d.i][0]);else d.st='wait'}}
+   if(w.st=='sit'&&!(S.real&&w.t<0)){const at=que.findIndex(d=>can(k,i,d));if(at>=0){const d=que.splice(at,1)[0];d.st='work';d.wi=i;Object.assign(w,{st:'work',d:d.id,t:0,T:WORK*(r.sop?.7:1)});emit('work',{k,d})}
     else if(w.t>9&&Math.random()<dt*.028&&KEYS.filter(q=>floorOf(q)==floorOf(k)&&S.rooms[q].w.some(v=>v.st=='cup')).length<1){const c=CUP[floorOf(k)],pts=[...fromSeat(k,i),[c[2],hall(LAY[k].z)],[c[2],c[3]]];Object.assign(w,{st:'cup',t:0,T:size(pts)/WALK,pts})}}});
   const n=que.length;r.wait+=n*dt;r.all+=n*dt}
  if(S.auto)for(const d of S.docs)if(d.st=='wait'){d.age+=dt;if(d.age>.9){S.ok++;order(d,d.s[d.i][0])}}}

@@ -11,14 +11,14 @@ const el={};$('#tags').innerHTML=KEYS.map(k=>`<button class="tag ${LAY[k].w>5?'w
 for(const k of KEYS){el[k]=$('#r-'+k);el[k].onclick=()=>tap(k)}
 const log=[];const say=(h,bad)=>{const s=$('#say');if(h&&log[0]!=h){log.unshift(h);log.length=Math.min(log.length,8);$('#log').innerHTML=log.slice(1).map(x=>`<li>${x}</li>`).join('')}s.innerHTML=h;s.className=bad?'bad':''};
 function pop(k,t){if(!W3)return;const r=LAY[k],[x,y]=W3.view(r.x-1,2.6+r.y,r.z-.6),e=document.createElement('div');e.className='cash';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';$('#scene').append(e);e.animate([{opacity:1,marginTop:'0'},{opacity:1,marginTop:'-34px',offset:.75},{opacity:0,marginTop:'-46px'}],{duration:1700}).onfinish=()=>e.remove()}
-emit=(t,x)=>{
+emit=(t,x)=>{if(S.real)return;
  if(t=='done'){W3?.cheer(x.at);pop(x.at,x.v?'+'+fmt(x.v):'Uy tín +'+x.rep);if(S.auto)say(`<b>Hoàn tất:</b> ${x.t}${x.v?', thu '+fmt(x.v):', uy tín +'+x.rep}.`)}
  if(t=='work'&&S.auto&&x.d.id==S.sel)say(`<b>${R[x.k].n}:</b> ${x.d.s[x.d.i][2]}.`);
  if(t=='lost')say(`<b>${x.t}:</b> khách chờ quá lâu và đã bỏ đi. Uy tín giảm 8.`,1);
  if(t=='close')endQuarter()};
 
 /* ---------- tự chơi: chạm phòng ---------- */
-function tap(k){if(S.auto||!S.on){info(k);return}const d=doc(S.sel);if(!d||d.st!='wait'){info(k);return}
+function tap(k){if(S.real){roomJobs(k);return}if(S.auto||!S.on){info(k);return}const d=doc(S.sel);if(!d||d.st!='wait'){info(k);return}
  const st=d.s[d.i];if(st[0]==k){S.ok++;order(d,k);S.sel=0;say(`<b>${R[k].n}:</b> ${st[2]}.`)}
  else{S.bad++;d.try++;d.p-=5;S.rep=Math.max(0,S.rep-2);const key=d.t+'|'+d.i;S.miss[key]=S.miss[key]||{t:d.t,a:st[2],k:st[0],n:0};S.miss[key].n++;let m=R[k].no;
   if(k=='kt'&&/duyệt/i.test(st[2]))m='Chưa tới bước của Kế toán. Chương trình cần được xem lại trước.';
@@ -30,7 +30,7 @@ function tap(k){if(S.auto||!S.on){info(k);return}const d=doc(S.sel);if(!d||d.st!
 const memo={},put=(k,h,f)=>{if(memo[k]!==h){memo[k]=h;f(h)}};
 const low=t=>t[0].toLowerCase()+t.slice(1);
 const state=d=>{const n=d.s[d.i]&&R[d.s[d.i][0]].n;return d.st=='come'?(d.walk?'Khách đang tới văn phòng.':'Khách gửi yêu cầu trực tuyến.'):d.st=='move'?`Hệ thống đang gửi tới ${R[d.to].n}.`:d.st=='queue'?`Xếp hàng ở ${R[d.at].n}.`:d.st=='work'?`${n}: ${low(d.s[d.i][2])}.`:`Bước tiếp: ${low(d.s[d.i][2])}.`};
-function view(){let L=S.docs;
+function view(){if(S.real)return viewReal();let L=S.docs;
  if(S.auto){if(!doc(S.sel)){const l=L[L.length-1];S.sel=l?l.id:0}}
  else{L=L.filter(d=>d.st=='wait');const c=doc(S.sel);if(!c||c.st!='wait'){const f=[...L].sort((a,b)=>a.p-b.p)[0];S.sel=f?f.id:0}}
  const d=doc(S.sel),man=!S.auto&&d;
@@ -48,11 +48,11 @@ function view(){let L=S.docs;
 function tags(){for(const k of KEYS){const r=LAY[k],[x,y]=W3.view(r.x,r.y+(W3.O.mode=='doc'?1.75:1.35),r.z-1.6);el[k].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}
  const d=doc(S.sel),near=W3.O.mode=='doc',h=d&&W3.where(d),b=$('#bub'),mv=h&&(h[3]||!d.at);b.hidden=!h||!!S.note||!near;b.className='';
  for(const k of KEYS)put('n'+k,!!d&&!near&&d.at==k&&d.st!='move',v=>el[k].classList.toggle('now',v));
- if(!b.hidden){const t=d.st=='come'||d.st=='wait'&&!d.at?d.t:d.st=='move'?'Gửi tới '+R[d.to].n:d.st=='work'?d.s[d.i][2]:d.st=='queue'?'Đang chờ tới lượt':S.auto?'Xong, gửi bước tiếp':'Xong. Gửi cho ai?';put('bub',t,v=>b.textContent=v);const[x,y]=W3.view(h[0],h[1],h[2]),w=b.offsetWidth/2,W=$('#scene').clientWidth;b.style.transform=`translate(${Math.max(w+6,Math.min(W-w-6,x)).toFixed(1)}px,${(Math.max(b.offsetHeight+14,y)-9).toFixed(1)}px) translate(-50%,-100%)`}
+ if(!b.hidden){const t=d.st=='come'||d.st=='wait'&&!d.at?d.t:d.st=='move'?'Gửi tới '+R[d.to].n:d.st=='work'?d.s[d.i][2]:S.real?d.job.warn[0]||d.job.st:d.st=='queue'?'Đang chờ tới lượt':S.auto?'Xong, gửi bước tiếp':'Xong. Gửi cho ai?';put('bub',t,v=>b.textContent=v);const[x,y]=W3.view(h[0],h[1],h[2]),w=b.offsetWidth/2,W=$('#scene').clientWidth;b.style.transform=`translate(${Math.max(w+6,Math.min(W-w-6,x)).toFixed(1)}px,${(Math.max(b.offsetHeight+14,y)-9).toFixed(1)}px) translate(-50%,-100%)`}
  {const[x,y]=W3.view(CLOUD[0],CLOUD[1]-.5,CLOUD[2]);const s=$('#sys'),w=s.offsetWidth/2+5;s.style.transform=`translate(${Math.max(w,Math.min($('#scene').clientWidth-w,x)).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`}
  put('mode',W3.O.mode,v=>{$('#scene').classList.toggle('near',v=='doc');$('#sys').hidden=v!='all'&&v!='doc';for(const k of KEYS)el[k].hidden=v!='all'&&v!='doc'&&LAY[k].s!=v;for(const q of $('#cam').children)q.setAttribute('aria-pressed',q.dataset.m==v)})}
-$('#tray').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=+b.dataset.i;view()}};
-$('#pause').onclick=()=>{S.pause=!S.pause;view()};
+$('#tray').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=+b.dataset.i;if(S.real&&W3&&W3.O.mode!='all'){W3.O.mode='doc'}view()}};
+$('#pause').onclick=()=>{if(S.real)return;S.pause=!S.pause;view()};
 $('#speed').onclick=()=>{S.sp=S.sp==1?2:S.sp==2?4:1;view()};
 $('#cam').onclick=e=>{const q=e.target.closest('button');if(!q||!W3)return;opening=0;W3.O.mode=q.dataset.m;W3.O.zoom=1;W3.O.spin=0};
 $('#auto').onclick=()=>{S.auto=!S.auto;S.sel=0;S.tut=!S.auto;say(S.auto?'Công ty tự vận hành theo đúng quy trình.':'Giờ bạn điều hành: đọc tình huống rồi chạm vào phòng phụ trách bước tiếp theo.');if(!S.auto){opening=0;W3&&(W3.O.mode='all')}view()};
@@ -78,7 +78,7 @@ const dlg=$('#dlg');let lock=false;dlg.addEventListener('cancel',e=>{if(lock)e.p
 function open(h,l=true){lock=l;hold=true;dlg.firstElementChild.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const shut=()=>dlg.close(),flow=a=>`<div class="flow">${a.map(x=>`<span>${x}</span>`).join('›')}</div>`,duties=k=>`<ul>${R[k].d.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function info(k){const r=S.rooms[k];open(`<h1>${R[k].n}</h1>${duties(k)}<p><small>Trong game: ${r.man} người, ${placeOf(k)}${r.sop?', đã chuẩn hóa quy trình':''}.</small></p><button class="go" id="x">Quay lại</button>`,false);$('#x').onclick=shut}
-$('#book').onclick=()=>{open(`<div class="bk"><h1>Sổ tay</h1><p><b>Tự chạy:</b> công ty tự nhận khách, hệ thống gửi hồ sơ đúng quy trình, cuối quý tự báo cáo và đầu tư. Tắt nút này để tự điều hành: chạm vào phòng phụ trách bước tiếp theo.</p><p><b>Xem:</b> kéo để xoay, chụm hai ngón để phóng to, bấm tên văn phòng hoặc “Theo hồ sơ” để nhìn gần. Thẻ sáng bay giữa các phòng là hồ sơ số truyền qua hệ thống đặt chỗ, không có giấy tờ. Nhãn phòng màu xanh là phòng đã chuẩn hóa quy trình.</p>
+$('#book').onclick=()=>{if(S.real){realBook();return}open(`<div class="bk"><h1>Sổ tay</h1><p><b>Tự chạy:</b> công ty tự nhận khách, hệ thống gửi hồ sơ đúng quy trình, cuối quý tự báo cáo và đầu tư. Tắt nút này để tự điều hành: chạm vào phòng phụ trách bước tiếp theo.</p><p><b>Xem:</b> kéo để xoay, chụm hai ngón để phóng to, bấm tên văn phòng hoặc “Theo hồ sơ” để nhìn gần. Thẻ sáng bay giữa các phòng là hồ sơ số truyền qua hệ thống đặt chỗ, không có giấy tờ. Nhãn phòng màu xanh là phòng đã chuẩn hóa quy trình.</p>
 <h2>Nhiệm vụ từng phòng</h2>${KEYS.map(k=>`<details><summary>${R[k].n}</summary>${duties(k)}</details>`).join('')}<p><small>Quy trình trong game đã giản lược, không phải quy trình nội bộ của công ty. Khách hàng, số tiền và thời gian là số liệu giả lập, khoảng cách các văn phòng không theo tỷ lệ. Nhân vật là hình minh họa, không mô phỏng ngoại hình người thật.</small></p><button class="go" id="x">Đóng sổ tay</button><button class="alt" id="re">Chạy lại từ Quý 1, năm 1</button></div>`,false);$('#x').onclick=shut;$('#re').onclick=()=>{store.set(null);const a=S.auto;S=fresh();S.auto=a;$('#note').hidden=true;openQ();shut();view()}};
 /* tự chơi: báo cáo, mua sắm, tổng kết */
 function manualEnd(r){const rep=`<div class="fig"><div>Lãi gộp<b>${fmt(r.e)}</b></div><div>Chi phí<b>${fmt(r.c)}</b></div><div>Lãi ròng<b>${fmt(r.e-r.c)}</b></div><div>Quỹ còn lại<b>${fmt(S.cash)}</b></div><div>Hồ sơ xong<b>${r.d}</b></div><div>Khách bỏ đi<b>${r.l}</b></div></div><p>Chuyển đúng ${r.ok}/${r.ok+r.bad} lần.${r.left?` ${r.left} hồ sơ dở dang chuyển sang quý sau.`:''}${r.j?` Phòng tắc nhất: <b>${R[r.j].n}</b>, hồ sơ xếp hàng ${r.jw} giây.`:''}</p>`;
@@ -93,6 +93,49 @@ function yearEnd(rep,r){const a=acc(),win=S.cash>=0,net=S.hist.filter(h=>h.y==r.
  open(`<h1>${win?a>=90?'Điều hành chuẩn quy trình':'Khép lại năm '+r.y:'Hết tiền'}</h1><p>${win?`Quỹ <b>${fmt(S.cash)}</b>, lãi ròng cả năm <b>${fmt(net)}</b>, uy tín <b>${Math.round(S.rep)}</b>, đúng quy trình <b>${a}%</b>.`:`Quỹ không đủ trả chi phí cố định Quý ${r.q+1}. Lần sau hãy giữ lại tiền trước khi đầu tư.`}</p>${rep}${m.length?`<h2>Những bước hay chuyển nhầm</h2><ul>${m.map(x=>`<li>${x.t}, bước “${x.a}”: thuộc <b>${R[x.k].n}</b> (nhầm ${x.n} lần)</li>`).join('')}</ul>`:'<p>Bạn không chuyển nhầm bước nào.</p>'}${win?`<button class="go" id="x">Sang năm ${r.y+1}</button>`:''}<button class="${win?'alt':'go'}" id="re">Chơi lại từ đầu</button>`);
  if(win)$('#x').onclick=()=>{nextQ();shop(rep,r.j)};$('#re').onclick=()=>{store.set(null);S=fresh();S.auto=false;S.tut=true;openQ();shut();view()}}
 
+/* ---------- việc thật ---------- */
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const web=/\.workers\.dev$/.test(location.hostname),MODE='mango-che-do';let sim=null,src=null,raw={},got=null,at=0,off=[],busy=false,poll=0;
+const mode={get(){try{return localStorage.getItem(MODE)}catch{return null}},set(v){try{localStorage.setItem(MODE,v)}catch{}}};
+const RANGE={d:"'Báo cáo tuần'!A3:X2000",m:"'MG Event'!A3:J500"},GS='Google Sheets',GT='get_values';
+const clean=()=>{for(const k in memo)delete memo[k];$('#log').innerHTML='';log.length=0;for(const k of KEYS){el[k].classList.remove('sop','aim','now','al');el[k].querySelector('b').innerHTML='';el[k].lastChild.style.width=0}};
+function enterReal(){if(S.real)return;sim=S;S=freshReal();got=null;raw={};at=0;opening=0;mode.set('that');$('#note').hidden=true;clean();$('#app').classList.add('real');$('#real').textContent='Giả lập';$('#sys').textContent='App báo cáo';if(W3)W3.O.mode='all';say('Đang mở sheet báo cáo giao dịch…');view();listen()}
+function leaveReal(){if(!S.real)return;stop();mode.set('gia');S=sim;sim=null;clean();$('#app').classList.remove('real');$('#real').textContent='Việc thật';$('#sys').textContent='Hệ thống đặt chỗ';$('#note').hidden=!S.note;say('Đang chạy số giả lập.');view()}
+function stop(){for(const f of off)f();off=[];clearInterval(poll)}
+const rowsOf=p=>{if(typeof p=='string')p=JSON.parse(p);if(p&&p.values===undefined&&p.range===undefined)throw{code:'shape'};return p.values||[]};
+function take(k,rows,t){if(!S.real)return;raw[k]=rows;if(k=='d')at=t||Date.now();if(!raw.d)return;got=readJobs(raw.d,raw.m);syncJobs(got.open);
+ const w=got.open.filter(j=>j.warn.length);say(got.open.length?w.length?`<b>${w.length} việc cần thúc.</b> Gấp nhất: ${esc(w[0].name)}, ${esc(low(w[0].warn[0]))}.`:'Không có việc nào quá hạn hay chờ quá lâu.':'Sheet chưa có giao dịch nào đang mở.',w.length>0);
+ $('#log').innerHTML=w.slice(1,9).map(j=>`<li><b>${esc(j.name)}</b>${j.sale?' ('+esc(j.sale)+')':''}: ${esc(low(j.warn[0]))}</li>`).join('');view()}
+const WHY={consent_required:'Claude đang chờ anh cho phép game đọc Google Sheets. Bấm Cho phép, rồi bấm Làm mới.',approval_required:'Game chưa được phép đọc Google Sheets. Bấm Làm mới để được hỏi lại.',not_granted:'Game chưa được phép đọc Google Sheets.',server_not_connected:'Tài khoản Claude này chưa nối Google Sheets.',needs_reauth:'Google Sheets cần đăng nhập lại trong phần kết nối của Claude.',rate_limited:'Google đang giới hạn lượt đọc. Chờ một phút rồi bấm Làm mới.',tool_error:'Google không cho đọc sheet này. Kiểm tra quyền xem của tài khoản.',none:'Chưa xem được việc thật ở đây.',shape:'Sheet trả về dữ liệu lạ, chưa đọc được.'};
+const DENY=['consent_required','approval_required','not_granted','needs_reauth','user_changed'];
+function fail(e){if(!S.real)return;const c=e&&e.code;if(DENY.includes(c)){raw={};got=null;at=0;syncJobs([])}say((WHY[c]||'Chưa đọc được sheet. Bấm Làm mới để thử lại.')+(at?' Đang hiện số lúc '+clock(at)+'.':''),1);view()}
+const clock=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+async function listen(){stop();
+ if(web){await pull();poll=setInterval(()=>{if(!document.hidden)pull()},3e5);return}
+ try{src=src||await window.claude?.use?.('mcp')}catch{src=null}
+ if(!S.real)return;if(!src){fail({code:'none'});return}
+ for(const k of['d','m'])off.push(src.watchTool(GS,GT,{spreadsheetId:SHEET_ID,range:RANGE[k]},ev=>{if(ev.type=='error'){if(k=='d')fail(ev.error);return}try{take(k,rowsOf(ev.result.payload),ev.result.cache?.storedAt)}catch(x){if(k=='d')fail(x.code?x:{code:'shape'})}},{refetchInterval:3e5,cache:{staleTime:6e4}}))}
+/* bản web: máy chủ chỉ trả số khi đã nhập đúng mã */
+async function pull(){try{const r=await fetch('/api/viec',{cache:'no-store'});if(r.status==401){syncJobs([]);got=null;raw={};at=0;view();login();return}if(!r.ok)throw{};const j=await r.json();raw.m=j.m||[];if(j.phong)Object.assign(ROOM_OF,j.phong);take('d',j.d||[])}catch(e){fail(e)}}
+function login(bad){open(`<h1>Việc thật của công ty</h1><p>Phần này chỉ dành cho người trong công ty.${bad?` <b>${bad}</b>`:''}</p><form id="lf"><label for="ma">Mã vào</label><input id="ma" type="password" autocomplete="current-password" required><button class="go">Vào xem</button></form><button class="alt" id="x">Quay lại số giả lập</button>`,false);
+ $('#x').onclick=()=>{shut();leaveReal()};$('#lf').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/vao',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ma:$('#ma').value})});if(r.ok){shut();pull()}else login(r.status==429?'Nhập sai nhiều lần, chờ một phút rồi thử lại.':'Mã chưa đúng.')}catch{login('Mất mạng, thử lại sau.')}}}
+$('#rf').onclick=async()=>{if(busy)return;busy=true;say('Đang đọc lại sheet…');try{if(web)await pull();else if(src&&at)await src.invalidate(GS,GT);else await listen()}catch(e){fail(e)}busy=false};
+$('#real').onclick=()=>S.real?leaveReal():enterReal();
+const jobLine=j=>[j.sale,j.tour||j.kind,j.pax&&j.pax+' khách',j.go!=null&&'đi '+dshow(j.go)].filter(Boolean).map(esc).join(' · ');
+function viewReal(){const J=[...S.docs].sort((a,b)=>(b.job.warn.length>0)-(a.job.warn.length>0)||(b.job.wait||0)-(a.job.wait||0)||a.id-b.id);if(!doc(S.sel))S.sel=J.length?J[0].id:0;const d=doc(S.sel),j=d&&d.job,w=J.filter(x=>x.job.warn.length).length;
+ put('q','real',()=>{$('#qn').textContent='Việc thật';$('#app').dataset.q=1;W3?.season(0)});
+ put('fr',at,()=>$('#fresh').textContent=at?'Cập nhật '+clock(at):'Chưa có số');
+ put('k4',J.length,v=>$('#k4').textContent=v);put('k5',w,v=>$('#k5').textContent=v);put('k6',got?got.signed:'',v=>$('#k6').textContent=v===''?'–':v);
+ put('tray',J.map(x=>x.id+x.t+(x.id==S.sel?'*':'')+x.job.warn.length).join('|')+at,()=>{$('#tray').innerHTML=J.length?J.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id==S.sel}" class="${x.job.warn.length?'hurry':''}">${esc(x.t)}<i style="width:100%"></i></button>`).join(''):`<p>${at?'Không có việc nào đang mở.':'Chưa có dữ liệu.'}</p>`;const a=$('#tray [aria-pressed=true]');if(a)$('#tray').scrollLeft=a.offsetLeft-12});
+ put('card',d?JSON.stringify([d.id,j]):'0'+at,()=>{$('#card').innerHTML=d?`<h2><u>${esc(j.name)}</u><span>${esc(vnd(j.rev))}</span></h2>${j.warn.map(x=>`<p class="al">${esc(x)}</p>`).join('')}<p>${esc(j.st)}${j.wait!=null&&!j.i?`, ${j.wait?j.wait+' ngày':'hôm nay'}`:''}. ${R[j.k].n} đang giữ.</p><div id="steps">${d.s.map((s,i)=>`<span class="${i<j.i?'d':i==j.i?'n':''}">${s[2]}</span>`).join('')}</div><p class="sm">${jobLine(j)}</p>${j.note?`<p class="sm">Ghi chú: ${esc(j.note)}</p>`:''}`:`<h2>${at?'Bàn đang trống':'Chưa có số'}</h2><p>${at?'Sale nhập giao dịch vào app báo cáo thì hồ sơ sẽ hiện ở đây.':'Bấm Làm mới để đọc sheet báo cáo giao dịch.'}</p>`});
+ for(const k of KEYS){const l=J.filter(x=>(x.to||x.at||x.s[x.i][0])==k),a=l.filter(x=>x.job.warn.length).length;put('t'+k,l.length+'.'+a,()=>{el[k].querySelector('b').innerHTML=l.length?`<em class="${a?'':'ok'}">${l.length}</em>`:''})}
+ put('sp',1,()=>{});return null}
+const NODATA={tr:'VP Buôn Ma Thuột chưa nhập giao dịch vào app báo cáo.',vs:'ME Visa chưa có mục riêng trong app báo cáo giao dịch.',tt:'Truyền thông chưa có số liệu trong app báo cáo giao dịch.'};
+function roomJobs(k){const l=S.docs.filter(d=>d.job.k==k);open(`<h1>${R[k].n}</h1>${l.length?`<p>${l.length} việc đang mở.</p><div class="jobs">${l.map(d=>`<button data-i="${d.id}" class="${d.job.warn.length?'al':''}"><b>${esc(d.t)}</b><span>${esc(d.job.warn[0]||d.job.st)}</span><small>${jobLine(d.job)}</small></button>`).join('')}</div>`:`<p>${at?NODATA[k]||'Không có việc nào đang mở.':'Chưa đọc được sheet.'}</p>`}<details><summary>Nhiệm vụ của phòng</summary>${duties(k)}</details><button class="go" id="x">Quay lại</button>`,false);
+ $('#x').onclick=shut;const b=dlg.querySelector('.jobs');if(b)b.onclick=e=>{const q=e.target.closest('button');if(q){S.sel=+q.dataset.i;shut();view()}}}
+function realBook(){open(`<div class="bk"><h1>Cách đọc việc thật</h1><p>Mỗi hồ sơ trên bàn là một dòng đang mở trong sheet báo cáo giao dịch. Game chỉ đọc, không sửa sheet. Số tự cập nhật mỗi 5 phút khi đang mở trang.</p><h2>Hồ sơ nằm ở đâu</h2><ul><li><b>Đã báo giá, đang thương lượng:</b> phòng của sale phụ trách.</li><li><b>Đã cọc:</b> Điều hành. Riêng sự kiện ở MG Event.</li><li><b>Đã đi tour:</b> Kế toán.</li><li><b>Hoàn tất, mất:</b> rời khỏi bàn.</li></ul><h2>Khi nào báo đỏ</h2><ul><li>Báo giá quá 7 ngày chưa chốt, hoặc còn dưới 14 ngày là đi mà chưa chốt.</li><li>Tour đi trong 7 ngày tới mà khách còn nợ, hoặc đã quá hạn thu.</li><li>Tour đã về mà chưa đổi trạng thái, hoặc đã qua ngày đi mà chưa chốt.</li><li>MG Event liên hệ hoặc gặp quá 14 ngày mà chưa sang bước tiếp.</li></ul><p><small>Số giao dịch ký tháng này tính theo Ngày ký. Dòng nào trống Ngày ký thì tạm tính theo ngày báo giá.</small></p><button class="go" id="x">Đóng</button></div>`,false);$('#x').onclick=shut}
+async function startReal(){if(web){let on=false;try{on=(await(await fetch('/api/san-sang')).json()).on}catch{}if(!on)return;$('#real').hidden=false;if(mode.get()=='that')enterReal()}else if(window.claude?.use){$('#real').hidden=false;if(mode.get()!='gia')enterReal()}}
+
 /* ---------- vòng lặp ---------- */
 let last=0;
 function step(real){const dt=S.pause||hold?0:real*S.sp;
@@ -106,7 +149,7 @@ function boot(d){S=d&&d.v==5?d:load(store.get());
  if(!(d&&d.v==5)){openQ();if(calm)S.pause=true}else if(S.note)after();
  if(W3){if(!calm&&!(d&&d.v==5))W3.O.mode='doc';else opening=0;say(calm?'Đang tạm dừng vì máy bật chế độ giảm chuyển động. Bấm nút dừng để chạy.':`<b>Quý ${S.q+1}:</b> ${Q[S.q].h}. Công ty đang tự chạy.`)}
  else{$('#cam').hidden=true;$('#tags').hidden=true;say('Thiết bị này không mở được hình 3D. Công ty vẫn chạy, xem tiến độ ở thẻ hồ sơ.',1)}
- view();requestAnimationFrame(loop)}
-window.mango={get S(){return S},step,get W(){return W3}};
+ view();requestAnimationFrame(loop);startReal()}
+window.mango={get S(){return S},step,enterReal,leaveReal,take,get W(){return W3}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }

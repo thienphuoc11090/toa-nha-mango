@@ -36,3 +36,6 @@ const Q=[
 {h:'Cao điểm hè',p:'VP Nha Trang và Save Trip đông khách. PGĐ Nha Trang bắt đầu bận rộn.',c:120,l:[['fit',...N],['fe'],['doan',...N],['lead'],['doan',...N],['doi'],['dl','nt'],['fit',...B],['ev'],['fe']]},
 {h:'Mùa du học, hợp đồng lớn',p:'ME Visa tăng hồ sơ, có khách đoàn 500 người. Giám đốc cũng vào việc.',c:190,l:[['vdh'],['lon'],['ev'],['vdl'],['fit',...N],['hd'],['vdh'],['gala'],['doan',...N],['fe'],['sc']]},
 {h:'Mùa tiệc cuối năm',p:'MG Event vào mùa. Hãy canh phòng sự kiện và Kế toán.',c:270,l:[['ev'],['gala'],['doan',...B],['ev'],['vdl'],['hd'],['ev'],['lon'],['fe'],['doan',...N],['vdh'],['ev']]}];
+/* sale nào ngồi phòng nào khi xem việc thật; không có tên ở đây thì thuộc VP Nha Trang */
+const ROOM_OF={};
+const SHEET_ID='';
