@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tòa nhà Mango</title>
+<meta name="description" content="Tòa nhà Mango: game mô phỏng 3D ba văn phòng của một công ty du lịch và sự kiện, tự vận hành qua từng quý.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--leaf:#0f4a38;--leaf2:#17634b;--deep:#0a3528;--cream:#fff6de;--mango:#ffb71b;--hot:#e3452c;--ink:#17352b;--sky1:#7fd3dc;--sky2:#fff0c2;--sea:#2b9db3}
+[data-q="2"]{--sky1:#4fc0e8;--sky2:#d9f6ee;--sea:#1492bd}
+[data-q="3"]{--sky1:#f7a35c;--sky2:#ffe6b0;--sea:#3f8fa5}
+[data-q="4"]{--sky1:#5a6fb5;--sky2:#ffc48f;--sea:#38629c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--leaf);color:var(--cream);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#hud{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;gap:3px 10px;align-items:center;padding:8px 12px 6px;background:var(--leaf)}
+#qn{font-size:19px;font-weight:800;color:var(--mango);white-space:nowrap}
+#clock{height:9px;border-radius:9px;background:var(--deep);overflow:hidden}
+#clock i{display:block;height:100%;width:0;background:var(--mango);border-radius:9px}
+.ctl{display:flex;gap:5px;flex:none}
+.ctl button{min-width:44px;height:44px;padding:0 9px;border-radius:12px;background:var(--leaf2);font-weight:600;font-size:14px;white-space:nowrap}
+.ctl button[aria-pressed=true]{background:var(--mango);color:var(--ink)}
+.ctl svg{width:18px;height:18px;display:block;margin:auto;fill:currentColor}
+#kpi{grid-column:1/-1;display:flex;gap:2px 18px;font-size:14px;flex-wrap:wrap}
+#kpi b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:18px;line-height:1;margin-left:4px}
+</style>
+<div id="app" data-q="1">
+<header id="hud">
+  <div class="b" id="qn">Quý 1</div>
+  <div id="clock" role="progressbar" aria-label="Thời gian đã qua trong quý"><i></i></div>
+  <div class="ctl">
+    <button id="auto" aria-pressed="true">Tự chạy</button>
+    <button id="pause" aria-pressed="false" aria-label="Tạm dừng"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+    <button id="speed" aria-label="Tốc độ">1×</button>
+    <button id="book">Sổ tay</button>
+  </div>
+  <div id="kpi"><span id="yr" hidden>Năm<b>1</b></span><span>Quỹ<b id="k1">0</b></span><span>Uy tín<b id="k2">0</b></span><span>Hồ sơ xong<b id="k3">0</b></span></div>
+</header>
+
+<style>
+#scene{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;width:max-content;max-width:84px;pointer-events:auto;padding:2px 5px 3px;border-radius:8px;background:rgba(255,250,235,.95);color:var(--ink);font-weight:700;font-size:13px;line-height:1.12;text-align:center;overflow:hidden}
+.tag.wide{max-width:none;white-space:nowrap}
+.tag i{position:absolute;left:0;bottom:0;height:3px;background:#2f8a4e;width:0}
+.tag em{font-style:normal;display:inline-block;margin-left:4px;padding:0 5px;border-radius:6px;background:var(--hot);color:#fff}
+.tag.sop{background:#d8f0c4}
+.tag.now{background:var(--hot);color:#fff}.tag.now i{background:var(--mango)}
+.tag.aim{background:var(--mango)}
+.near .tag{font-size:15px;max-width:none;white-space:nowrap}
+#bub{position:absolute;left:0;top:0;max-width:210px;width:max-content;background:#fff;color:var(--ink);border-radius:12px;padding:6px 11px;font-size:14px;font-weight:600;line-height:1.3;pointer-events:none;z-index:3;box-shadow:0 3px 0 rgba(15,74,56,.35)}
+#bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#cam{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:flex;gap:4px;margin:auto;max-width:480px;background:rgba(15,74,56,.92);padding:4px;border-radius:14px}
+#cam button{flex:auto;min-height:44px;padding:0 5px;border-radius:10px;font-weight:600;font-size:13.5px;white-space:nowrap}
+#cam [aria-pressed=true]{background:var(--mango);color:var(--ink)}
+#sys{position:absolute;left:0;top:0;font-size:13px;font-weight:700;color:#0b5668;background:rgba(255,255,255,.92);border-radius:8px;padding:1px 7px;white-space:nowrap;pointer-events:none}
+.cash{position:absolute;z-index:6;pointer-events:none;font:800 22px "Baloo 2","Be Vietnam Pro",sans-serif;color:#fff;-webkit-text-stroke:5px var(--leaf);paint-order:stroke;transform:translate(-50%,-50%);white-space:nowrap}
+#note{position:absolute;left:10px;right:10px;top:10px;margin:auto;max-width:470px;z-index:7;background:var(--cream);color:var(--ink);border-radius:16px;padding:13px 16px 15px;overflow:hidden;box-shadow:0 5px 0 rgba(10,53,40,.45)}
+#note h2{font-size:23px;font-weight:800}#note p{margin:6px 0 0;font-size:15px}
+#note>i{position:absolute;left:0;bottom:0;height:5px;background:var(--mango)}
+#note button{min-height:44px;padding:0 16px;margin-top:9px;border-radius:11px;background:var(--leaf);color:#fff;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<main id="scene">
+  <canvas id="cv" aria-label="Văn phòng Mango ở Buôn Ma Thuột, Nha Trang và TP.HCM nhìn từ trên xuống"></canvas>
+  <div id="tags"></div>
+  <div id="bub" hidden></div>
+  <div id="sys">Hệ thống đặt chỗ</div>
+  <div id="cam" role="group" aria-label="Góc nhìn"><button data-m="all">Toàn cảnh</button><button data-m="B" aria-label="Buôn Ma Thuột">BMT</button><button data-m="N">Nha Trang</button><button data-m="H">TP.HCM</button><button data-m="doc">Theo hồ sơ</button></div>
+  <section id="note" hidden></section>
+</main>
+
+<style>
+#desk{background:var(--leaf);padding:8px 12px max(10px,env(safe-area-inset-bottom,0px));display:grid;gap:7px;align-content:start}
+#tray{position:relative;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;min-height:44px}
+#tray button{flex:none;height:44px;border-radius:11px;background:var(--leaf2);padding:4px 11px 7px;font-weight:600;font-size:14px;position:relative;overflow:hidden;white-space:nowrap}
+#tray button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#tray i{position:absolute;left:0;bottom:0;height:5px;background:var(--mango)}
+#tray .hurry i{background:var(--hot)}
+#tray p{margin:auto 0;font-size:15px}
+#card{background:var(--cream);color:var(--ink);border-radius:14px;padding:9px 13px 11px;height:136px;overflow:auto}
+#card h2{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+#card h2 span{color:#a33a00;white-space:nowrap}
+#card p{margin:3px 0 0;font-size:15px;line-height:1.36;font-weight:600}
+#steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+#steps span{font-size:13px;font-weight:600;line-height:1.2;border-radius:7px;padding:4px 7px;background:#ecdcb2;color:#4f4a37}
+#steps .d{background:#2f7d4f;color:#fff}#steps .n{background:var(--mango);color:var(--ink)}
+#say{height:40px;overflow:hidden;margin:0;font-size:14px;line-height:1.42}
+#log{display:none}
+#say.bad{color:#ffd0c4}#say b{color:var(--mango)}
+@media(min-width:900px){
+ #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px}
+ #hud{grid-column:1/-1;grid-template-columns:auto auto minmax(20px,1fr) auto}#kpi{grid-column:2;grid-row:1}
+ #desk{padding:18px;gap:14px}
+ #tray{flex-wrap:wrap;overflow:visible;order:2}
+ #card{height:auto;min-height:230px;padding:16px 18px}#card h2{font-size:24px}#card p{font-size:16px;margin-top:8px}#steps{margin-top:14px;gap:6px}#steps span{font-size:15px;padding:6px 10px}
+ #say{order:3;font-size:16px;height:46px}#log{display:grid;gap:9px;order:4;list-style:none;margin:0;padding:12px 0 0;border-top:1px solid #2b7358;font-size:15px;line-height:1.4;color:#cfe3d3;align-content:start;overflow:hidden}
+ #desk{grid-template-rows:auto auto auto minmax(0,1fr)}.tag{font-size:14px;max-width:none;white-space:nowrap}
+}
+@media(max-width:400px){.ctl button{padding:0 7px}}
+@media(max-height:640px){#card{height:104px}#tray{display:none}}
+dialog{border:0;padding:0;margin:auto;width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);border-radius:20px;background:var(--cream);color:var(--ink)}
+dialog::backdrop{background:rgba(6,34,26,.62)}
+#dlg .in{outline:0;padding:20px 18px 18px}
+#dlg h1{font-size:34px;font-weight:800}#dlg h2{font-size:22px;margin:18px 0 6px}
+#dlg p{margin:8px 0}
+#dlg small{font-size:14px;color:#5a6b5f}
+.go{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--mango);color:var(--ink);font:800 20px "Baloo 2","Be Vietnam Pro",sans-serif;margin-top:14px;border-bottom:5px solid #d48a00}
+.go:active{transform:translateY(3px);border-bottom-width:2px}
+.alt{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:600;text-decoration:underline}
+.hero{display:block;width:100%;height:auto;background:#7fd3dc}
+.fig{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:10px 0}
+.fig div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e2cf9d;padding:6px 0;align-items:baseline}
+.fig b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:20px;line-height:1;white-space:nowrap}
+.shop{display:grid;gap:6px}
+.shop>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:6px 6px 6px 12px}
+.shop .jam{background:#ffe0d3}
+.shop em{display:block;font-style:normal;font-size:13px;color:#a33a00}
+.shop button{min-height:44px;border-radius:10px;padding:2px 9px;background:var(--leaf);color:#fff;font-size:13px;font-weight:600;line-height:1.25}
+.shop button:disabled{background:#e9ddbb;color:#6b6a55;cursor:default}
+.bk details{background:#fff;border-radius:12px;margin-top:6px;padding:0 14px}
+.bk summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.bk ul{margin:0 0 12px;padding-left:18px}
+.flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14px;margin:0 0 10px}
+.flow span{background:var(--leaf);color:#fff;border-radius:8px;padding:4px 9px}
+</style>
+<section id="desk" aria-label="Hồ sơ đang chạy">
+  <div id="tray"></div>
+  <div id="card"></div>
+  <p id="say" role="status">Đang mở văn phòng 3D…</p>
+  <ul id="log" aria-label="Nhật ký"></ul>
+</section>
+</div>
+<dialog id="dlg"><div class="in" tabindex="-1" autofocus></div></dialog>
+
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
