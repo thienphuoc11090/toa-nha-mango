@@ -15,7 +15,7 @@ function deal(r,n,now){const g=i=>String(r[i]??'').trim(),st=norm(g(11)),name=g(
  const ask=dnum(g(0)),go=dnum(g(5)),back=dnum(g(6))??go,rev=money(g(8)),owe=money(g(14)),due=dnum(g(15)),sign=dnum(g(23)),ev=norm(g(3))=='sự kiện',home=ev?'ev':(ROOM_OF[norm(g(1))]||'nt'),warn=[];
  let k,i;
  if(st=='mất')return{key:g(20)||'d'+n,end:'lost',ask,sign,rev};
- if(st=='hoàn tất')return{key:g(20)||'d'+n,end:'done',ask,sign,rev};
+ if(st=='hoàn tất')return{key:g(20)||'d'+n,end:'done',ask,sign,rev,go,back,tour:g(4),kind:g(3),pax:g(7)};
  if(st=='đã cọc'){k=ev?'ev':'dh';i=1;
   if(back!=null&&back<now)warn.push('Tour đã về, chưa đổi trạng thái');
   else if(owe>0&&go!=null&&go-now>=0&&go-now<=7)warn.push(`${go==now?'Đi hôm nay':`Còn ${go-now} ngày là đi`}, còn phải thu ${vnd(owe)}`)}
@@ -30,11 +30,14 @@ function deal(r,n,now){const g=i=>String(r[i]??'').trim(),st=norm(g(11)),name=g(
 function mgRow(r,n,now){const g=i=>String(r[i]??'').trim(),name=g(1);if(!name)return null;const a=dnum(g(4)),b=dnum(g(5)),c=dnum(g(6)),warn=[];
  if(c==null&&b!=null&&now-b>14)warn.push(`Gặp ${now-b} ngày, chưa gửi phối cảnh`);else if(b==null&&c==null&&a!=null&&now-a>14)warn.push(`Liên hệ ${now-a} ngày, chưa gặp`);
  return{key:'mg'+(g(0)||n),name,k:'ev',i:c!=null?2:b!=null?1:0,mg:true,ev:true,warn,rev:null,sale:g(2),note:g(7),code:g(0),st:c!=null?'Đã gửi phối cảnh':b!=null?'Đã gặp, khảo sát':'Đã liên hệ',ask:a,wait:a==null?null:now-a}}
+/* bảng khởi hành: mọi dòng chưa mất, có ngày đi, chưa về; xếp theo ngày đi. Không kèm tên khách. */
+const trips=(all,now)=>all.filter(j=>j.end!='lost'&&j.go!=null&&Math.max(j.back??j.go,j.go)>=now).sort((a,b)=>a.go-b.go).map(j=>{const n=j.go-now,ok=j.end=='done'||j.i>0;
+ return{go:j.go,back:j.back,tour:j.tour||j.kind||'Chưa ghi chương trình',pax:j.pax,ok,st:n<0?'Đang đi':!ok?'Chờ chốt':n==0?'Đi hôm nay':n==1?'Đi ngày mai':'Đã chốt',in:n}});
 function readJobs(rows,mg,now=today()){const all=(rows||[]).map((r,n)=>deal(r,n,now)).filter(Boolean),open=all.filter(j=>!j.end),taken=new Set(all.filter(j=>j.ev).map(j=>norm(j.name)));
  for(const j of(mg||[]).map((r,n)=>mgRow(r,n,now)))if(j&&!taken.has(norm(j.name)))open.push(j);
  const m=n=>n==null?'':new Date(n*DAY).toISOString().slice(0,7),mm=m(now),signed=all.filter(j=>(j.end=='done'||j.i>0)&&m(j.sign??j.ask)==mm);
  const seen={};for(const j of open){const c=seen[j.key]=(seen[j.key]||0)+1;if(c>1)j.key+='#'+c}
- open.sort((a,b)=>(b.warn.length>0)-(a.warn.length>0)||(b.wait||0)-(a.wait||0));return{open,signed:signed.length,signedRev:signed.reduce((a,j)=>a+(j.rev||0),0),total:all.length}}
+ open.sort((a,b)=>(b.warn.length>0)-(a.warn.length>0)||(b.wait||0)-(a.wait||0));return{open,trips:trips(all,now),signed:signed.length,signedRev:signed.reduce((a,j)=>a+(j.rev||0),0),total:all.length}}
 
 /* trạng thái riêng cho việc thật; khớp cấu trúc S để phần 3D vẽ được */
 const freshReal=()=>Object.assign(fresh(),{real:true,on:false,auto:true});
