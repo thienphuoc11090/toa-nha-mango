@@ -114,12 +114,13 @@ add(box(18.4,F1-.12,5.4),'#f3dfb2',0,F1/2-.06,.42);add(box(18.7,.16,5.75),WD,0,F
 add(box(18.2,1.5,.12),W,0,F1+.75,-2.3);add(box(18.4,.08,.2),WD,0,F1+1.52,-2.3);for(const s of[-9.05,9.05]){add(box(.12,.75,5.3),W,s,F1+.37,.4);add(box(.16,.07,5.35),WD,s,F1+.77,.4);add(box(.12,1.5,3.6),W,s,.75,5);add(box(.16,.07,3.6),WD,s,1.53,5)}
 for(let i=0;i<=12;i++)add(cyl(.035,.035,.5,6),'#ffffff',-8.9+i*1.483,F1+.32,3.12);add(box(17.9,.05,.07),WD,0,F1+.58,3.12);
 for(let i=0;i<9;i++)add(box(1.1,.29*(i+1)-.02,.36),i%2?'#e9cf9c':'#dcbf88',9.95,.145*(i+1),6.2-i*.36);add(box(1.1,F1,1.2),'#f3dfb2',9.95,F1/2,2.5);
-/* pc: máy bàn; không thì laptop (Truyền thông và PGĐ ở Buôn Ma Thuột) */
+/* pc: máy bàn, 2 là màn hình lớn cho lãnh đạo; không thì laptop (Truyền thông và PGĐ ở Buôn Ma Thuột) */
 function station(P,x,z,big,y=0,pc=true){const a=(g,c,X,Y,Z,...m)=>P.push([g,c,M(X,Y+y,Z,...m)]),dc=big?'#8a4b2a':WD;
  a(box(1.36,.08,.72),dc,x,.92,z+.12);if(big)a(box(1.26,.8,.06),'#733c20',x,.5,z+.42);for(const s of[-.58,.58])a(box(.07,.86,.6),WD2,x+s,.48,z+.12);
- if(pc){a(box(.68,.42,.045),'#20292b',x,1.3,z+.27,.06);a(box(.63,.36,.01),'#8fdcea',x,1.303,z+.243,.06);a(box(.3,.2,.03),'#3a4649',x,1.27,z+.3,.06);a(box(.07,.24,.04),'#8b9799',x,1.09,z+.32);a(box(.27,.02,.18),'#8b9799',x,.97,z+.3);
+ if(pc){const L=pc==2,sx=L?1.72:1,sy=L?1.4:1,Y=L?1.4:1.3;a(box(.68*sx,.42*sy,.045),'#20292b',x,Y,z+.27,.06);a(box(.68*sx-.05,.42*sy-.06,.01),'#8fdcea',x,Y+.003,z+.243,.06);a(box(.3*sx,.2*sy,.03),'#3a4649',x,Y-.03,z+.3,.06);if(L)a(box(1.0,.018,.012),'#ffb71b',x,Y-.23,z+.296,.06);a(box(.07*sx,.24,.04),'#8b9799',x,1.09,z+.32);a(box(.27*sx,.02,.18),'#8b9799',x,.97,z+.3);
   a(box(.44,.025,.14),'#eef2f1',x-.02,.975,z-.08);a(box(.4,.012,.1),'#c3cdcc',x-.02,.99,z-.08);a(sph(1,8,6),'#eef2f1',x+.29,.975,z-.08,0,0,0,.035,.022,.05);
-  a(box(.17,.4,.4),'#2b3538',x-.52,1.16,z+.16);a(box(.13,.34,.01),'#465357',x-.52,1.16,z+.365);a(box(.09,.02,.012),'#19c8e6',x-.52,1.29,z+.368);a(cyl(.045,.045,.012,12),'#19c8e6',x-.52,1.1,z+.368,PI/2)}
+  const X=L?x-.84:x-.52,B=L?.36:1.16,k=L?1.4:1;/* thùng máy: lãnh đạo để dưới sàn cho rộng bàn */
+  a(box(.17*k,.4*k,.4*k),'#2b3538',X,B,z+.16);a(box(.13*k,.34*k,.01),'#465357',X,B,z+.16+.205*k);a(box(.09*k,.02,.012),L?'#ffb71b':'#19c8e6',X,B+.13*k,z+.16+.208*k);a(cyl(.045*k,.045*k,.012,12),L?'#ffb71b':'#19c8e6',X,B-.06*k,z+.16+.208*k,PI/2)}
  else{a(box(.5,.03,.32),'#4b5d56',x-.02,.975,z+.12);a(box(.5,.32,.025),'#4b5d56',x-.02,1.12,z+.3,.22);a(cyl(.03,.03,.006),'#9fe0d0',x-.02,1.13,z+.318,PI/2+.22)}
  a(box(.1,.012,.19),'#1b2b27',x+.42,.968,z+.16,0,.2);a(box(.085,.014,.165),'#7fe3ee',x+.42,.969,z+.16,0,.2);
  a(box(.62,.09,.56),big?'#7a3b22':'#3f8f7c',x,.52,z-.66);a(box(.62,big?.95:.62,.09),big?'#7a3b22':'#3f8f7c',x,big?1.05:.9,z-.97,-.08);a(cyl(.04,.04,.4,8),INK,x,.3,z-.66);a(cyl(.26,.28,.05,12),INK,x,.12,z-.66)}
@@ -129,7 +130,7 @@ for(const k of KEYS){const r=LAY[k],{x,z,w,y}=r,c=R[k].w,g=gap(k),own=r.s!='N';
  if(own){add(box(w,wallH,.12),W,x,wallH/2,z-D/2);add(box(w,.36,.02),c,x,.2,z-D/2+.07);add(box(w+.12,.07,.18),WD,x,wallH+.03,z-D/2);for(const s of[x-w/2,x+w/2]){add(box(.1,.6,D),W,s,.3,z);add(box(.14,.06,D+.06),WD,s,.62,z)}}
  else add(box(w-.16,.3,.03),c,x,y+.22,z-D/2+(y?.02:.04));
  add(box(2.5,.012,1.1),'#ffffff',g,y+.095,z+.98);add(box(2.32,.014,.92),c,g,y+.096,z+.98);
- station(A,seat(k,0)[0],z,boss(k),y,k!='tt'&&k!='tr');if(base(k)>1)station(A,seat(k,1)[0],z,false,y,k!='tt')}
+ station(A,seat(k,0)[0],z,boss(k),y,k=='gd'||k=='tg'?2:k!='tt'&&k!='tr');if(base(k)>1)station(A,seat(k,1)[0],z,false,y,k!='tt')}
 const plant=(x,z,s=1,y=0)=>{add(cyl(.2*s,.15*s,.34*s,12),'#e3452c',x,y+.24*s,z);for(let i=0;i<7;i++){const a=i*.9;add(sph(1,8,6),i%2?'#2f8a4e':'#3fa35f',x+Math.sin(a)*.16*s,y+(.75+i%3*.13)*s,z+Math.cos(a)*.16*s,Math.cos(a)*.5,0,-Math.sin(a)*.5,.09*s,.3*s,.06*s)}};
 const talk=(X,Z,c)=>{add(cyl(.5,.5,.06,20),'#ffffff',X,.62,Z);add(cyl(.05,.05,.55,8),INK,X,.34,Z);for(const s of[-.8,.8])add(cyl(.23,.23,.4,14),c,X+s,.28,Z)};
 const screen=(x,y,z,w,h)=>{add(box(w+.12,h+.12,.08),INK,x,y,z);add(box(w,h,.09),'#bfe9ef',x,y,z+.006)},bars=(x,y,z,n)=>{for(let i=0;i<n;i++)add(box(.14,.12+i*.1,.02),['#e3452c','#ffb71b','#2f8a4e','#2b9db3','#e3452c'][i],x+i*.22,y+(.12+i*.1)/2,z)};
