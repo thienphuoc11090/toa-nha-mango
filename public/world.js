@@ -65,11 +65,12 @@ function parts(key,o){if(cache[key])return cache[key];
  const th=[[cap(o.skirt?.066:.08,.24),lg,M(0,-.18,0)]],sh=[[cap(o.skirt?.05:.062,.24),lg,M(0,-.17,0)],[sph(1,12,8),shoe,M(0,-.352,.035,0,0,0,.062,.045,.115)]];
  return cache[key]={T:bake(T),H:bake(H),up:bake(up),fo:bake(fo),th:bake(th),sh:bake(sh)}}
 const phoneG=bake([[box(.1,.19,.016),'#1b2b27'],[box(.085,.165,.018),'#7fe3ee',M(0,0,-.002)]]),mugG=bake([[cyl(.05,.045,.1,12),'#ffffff'],[tor(.03,.009),'#ffffff',M(.055,0,0)],[cyl(.042,.042,.01,12),'#4a2a17',M(0,.048,0)]]);
+const bowlG=bake([[cyl(.085,.045,.075,16),'#ffffff'],[cyl(.087,.087,.014,16),'#2b6fae',M(0,.024,0)],[sph(1,12,8),'#fffdf2',M(0,.035,0,0,0,0,.074,.035,.074)],[sph(.022,8,6),'#e3452c',M(.03,.06,.01)],[sph(.022,8,6),'#2f8a4e',M(-.03,.058,.02)],[sph(.02,8,6),'#ffb71b',M(0,.062,-.03)]]),stickG=bake([[cyl(.006,.004,.26,6),'#8a4b2a',M(-.012,0,0,0,0,.05)],[cyl(.006,.004,.26,6),'#8a4b2a',M(.012,0,0,0,0,-.05)]]);
 function human(key,o){const p=parts(key,o),g=new V.Group(),mk=(geo,par,x,y,z)=>{const m=new V.Mesh(geo,mat);m.castShadow=true;m.position.set(x,y,z);par.add(m);return m};
  const hip=new V.Group();g.add(hip);const T=mk(p.T,hip,0,0,0),H=mk(p.H,T,0,.52,0),j={T,H};
  for(const[n,s]of[['l',-1],['r',1]]){j['a'+n]=mk(p.up,T,s*(o.f?.19:.212),.425,0);j['e'+n]=mk(p.fo,j['a'+n],0,-.23,0);j['h'+n]=mk(p.th,hip,s*.085,0,0);j['k'+n]=mk(p.sh,j['h'+n],0,-.37,0)}
- const f=mk(phoneG,j.er,0,-.24,.05),m=mk(mugG,j.el,0,-.24,.06);f.rotation.x=1.15;m.rotation.x=1.35;m.visible=false;const sc=1.36*(o.f?.95:1)*(o.tall||1);g.scale.setScalar(sc);scene.add(g);
- return{g,hip,j,f,m,ph:Math.random()*9,sc,cheer:0,seed:Math.random()*9}}
+ const f=mk(phoneG,j.er,0,-.24,.05),m=mk(mugG,j.el,0,-.24,.06);f.rotation.x=1.15;m.rotation.x=1.35;m.visible=false;const b=mk(bowlG,j.el,0,-.25,.06),c=mk(stickG,j.er,0,-.27,.08);b.rotation.x=2.15;c.rotation.x=-.9;b.visible=c.visible=false;const sc=1.36*(o.f?.95:1)*(o.tall||1);g.scale.setScalar(sc);scene.add(g);
+ return{g,hip,j,f,m,b,c,ph:Math.random()*9,sc,cheer:0,seed:Math.random()*9}}
 /* tư thế: góc khớp đích, nội suy mỗi khung hình */
 function pose(h,p,dt,carry,t){const j=h.j,a={T:0,Hx:0,Hy:0,al:0,ar:0,bl:0,br:0,el:-.12,er:-.12,hl:0,hr:0,kl:0,kr:0};let y=.79,s=h.seed+t;
  if(p=='walk'){h.ph+=dt*7.6;const q=h.ph,w=Math.sin(q);a.hl=w*.52;a.hr=-w*.52;a.kl=Math.max(0,Math.cos(q))*.8+.06;a.kr=Math.max(0,-Math.cos(q))*.8+.06;a.al=-w*.42;a.ar=w*.42;a.el=a.er=-.32;a.T=.04;y=.765+Math.abs(Math.cos(q))*.035}
@@ -79,10 +80,12 @@ function pose(h,p,dt,carry,t){const j=h.j,a={T:0,Hx:0,Hy:0,al:0,ar:0,bl:0,br:0,e
  if(carry=='phone'){a.ar=-.62;a.er=-1.25;a.br=-.12;a.Hx=.2;a.Hy=-.12}
  if(carry=='mug'){a.al=-.5;a.el=-1.15+(p=='stand'?-.55*Math.max(0,Math.sin(s*1.1)):0);a.bl=.1}
  if(carry=='wash'){a.al=-.85+Math.sin(s*9)*.08;a.ar=-.85-Math.sin(s*9)*.08;a.el=a.er=-.7;a.bl=.22;a.br=-.22;a.Hx=.22;a.Hy=0}
+ if(carry=='bowl'){const q=Math.max(0,Math.sin(s*2.1));a.al=-.8;a.el=-1.35;a.bl=.2;a.ar=-.75-.3*q;a.er=-1.25-.5*q;a.br=-.22;a.Hx=.2;a.Hy=0;a.T=.03}
+ if(carry=='nap'){a.T=-.2+Math.sin(s*1.1)*.012;a.Hx=.42;a.Hy=0;a.al=a.ar=-.3;a.el=a.er=-1.45;a.bl=.4;a.br=-.4}
  if(h.cheer>0){h.cheer-=dt;a.al=a.ar=-2.75+Math.sin(t*14)*.18;a.el=a.er=-.2;a.bl=-.25;a.br=.25;a.Hx=-.15}
  const k=1-Math.exp(-dt*(p=='walk'?30:9)),L=(o,x,v)=>o.rotation[x]+=(v-o.rotation[x])*k;
  L(j.T,'x',a.T);L(j.H,'x',a.Hx);L(j.H,'y',a.Hy);for(const s of'lr'){L(j['a'+s],'x',a['a'+s]);L(j['a'+s],'z',a['b'+s]);L(j['e'+s],'x',a['e'+s]);L(j['h'+s],'x',a['h'+s]);L(j['k'+s],'x',a['k'+s])}
- h.hip.position.y+=(y-h.hip.position.y)*k;h.f.visible=carry=='phone';h.m.visible=carry=='mug'}
+ h.hip.position.y+=(y-h.hip.position.y)*k;h.f.visible=carry=='phone';h.b.visible=h.c.visible=carry=='bowl';h.m.visible=carry=='mug'}
 const SK=['#f8d3b2','#f1c49c','#e3ac80','#fbdcc2'],DK='#1d1512',BR='#3b231a',GR='#0f4a38',AM='#f5a800',XD='#14532d';/* XD: áo thun xanh đậm của sale */
 const LOOK={
  gd0:{skin:SK[1],hair:DK,hs:'part',top:'#15463a',bot:'#15302a',k:'vest',tie:AM,tall:1.04},gd1:{f:1,skin:SK[0],hair:BR,hs:'bun',top:'#ffffff',bot:'#15302a',k:'somi',skirt:1,glass:1},
@@ -91,7 +94,7 @@ const LOOK={
  nt0:{f:1,skin:SK[3],hair:BR,hs:'long',top:XD,bot:'#33424a',k:'polo',card:AM},nt1:{skin:SK[2],hair:DK,hs:'part',top:XD,bot:'#33424a',k:'polo',card:AM},
  ev0:{skin:SK[1],hair:DK,hs:'x',top:XD,bot:'#3d3a44',k:'polo',card:AM},ev1:{f:1,skin:SK[0],hair:'#5a2f22',hs:'bob',top:'#2b2230',bot:'#3d3a44',k:'polo',phone:1,card:'#c04bb0'},
  vs0:{f:1,skin:SK[3],hair:DK,hs:'bun',top:'#ffffff',bot:'#2a3a6b',k:'somi',skirt:1,card:'#8c1f3a'},vs1:{skin:SK[1],hair:DK,hs:'part',top:'#ffffff',bot:'#2a3a6b',k:'somi',glass:1,card:'#8c1f3a'},
- tt0:{skin:SK[0],hair:BR,hs:'quiff',top:'#e8517a',bot:'#4a6080',k:'polo',glass:1,shoe:'#ffffff'},tt1:{f:1,skin:SK[1],hair:'#6a3322',hs:'long',top:'#e8517a',bot:'#4a6080',k:'polo',shoe:'#ffffff'},
+ tt0:{f:1,skin:SK[0],hair:'#6a3322',hs:'pony',top:'#e8517a',bot:'#4a6080',k:'polo',shoe:'#ffffff'},tt1:{f:1,skin:SK[1],hair:'#6a3322',hs:'long',top:'#e8517a',bot:'#4a6080',k:'polo',shoe:'#ffffff'},
  dh0:{f:1,skin:SK[3],hair:BR,hs:'long',top:'#ef7f6b',bot:'#3a2f45',k:'somi',skirt:1,phone:1,card:GR,shoe:'#c23b4e'},dh1:{f:1,skin:SK[1],hair:DK,hs:'pony',top:'#2f8a4e',bot:'#3c4147',k:'polo',phone:1,card:AM},
  kt0:{f:1,skin:SK[0],hair:DK,hs:'bun',top:'#b9d3ee',bot:'#2f3a52',k:'somi',glass:1,skirt:1},kt1:{f:1,skin:SK[3],hair:BR,hs:'bob',top:'#b9d3ee',bot:'#2f3a52',k:'somi',skirt:1},
  c0:{skin:SK[1],hair:DK,hs:'part',top:'#7b5ea7',bot:'#4b4038',k:'polo',shoe:'#ffffff'},c1:{f:1,skin:SK[0],hair:BR,hs:'long',top:'#ff8fa3',bot:'#f4f0e6',k:'polo',hat:'#f3dca0',shoe:'#ffffff'},
@@ -111,7 +114,7 @@ const road=new V.CatmullRomCurve3([[-34,-9],[-13,-6.6],[-5,-6.2],[4,-6.4],[12,-6
 scene.add(mesh(G,false,true));
 // toà nhà Nha Trang: tầng 1 nằm lùi phía sau, sát trên tầng trệt
 add(box(18.4,F1-.12,5.4),'#f3dfb2',0,F1/2-.06,.42);add(box(18.7,.16,5.75),WD,0,F1-.06,.42);add(box(18.2,.06,5.4),'#f7e5bd',0,F1+.03,.42);add(box(18,.02,1.2),'#efcf94',0,F1+.065,1.75);
-add(box(18.2,1.5,.12),W,0,F1+.75,-2.3);add(box(18.4,.08,.2),WD,0,F1+1.52,-2.3);for(const s of[-9.05,9.05]){add(box(.12,.75,5.3),W,s,F1+.37,.4);add(box(.16,.07,5.35),WD,s,F1+.77,.4);add(box(.12,1.5,3.6),W,s,.75,5);add(box(.16,.07,3.6),WD,s,1.53,5)}
+add(box(18.2,1.5,.12),W,0,F1+.75,-2.3);add(box(18.4,.08,.2),WD,0,F1+1.52,-2.3);for(const s of[-9.05,9.05]){const l=s<0?5.3:4.1,c=s<0?.4:-.2;/* vách phải chừa lối ra cầu thang */add(box(.12,.75,l),W,s,F1+.37,c);add(box(.16,.07,l+.05),WD,s,F1+.77,c);add(box(.12,1.5,3.6),W,s,.75,5);add(box(.16,.07,3.6),WD,s,1.53,5)}
 for(let i=0;i<=12;i++)add(cyl(.035,.035,.5,6),'#ffffff',-8.9+i*1.483,F1+.32,3.12);add(box(17.9,.05,.07),WD,0,F1+.58,3.12);
 for(let i=0;i<9;i++)add(box(1.1,.29*(i+1)-.02,.36),i%2?'#e9cf9c':'#dcbf88',9.95,.145*(i+1),6.2-i*.36);add(box(1.1,F1,1.2),'#f3dfb2',9.95,F1/2,2.5);
 /* pc: máy bàn, 2 là màn hình lớn cho lãnh đạo; không thì laptop (Truyền thông và PGĐ ở Buôn Ma Thuột) */
@@ -239,16 +242,21 @@ const online=d=>(d.st=='move'||d.st=='come'||d.st=='wait'&&!d.at)&&!S.cl.some(c=
 function where(d){if(!d)return null;const c=S.cl.find(c=>c.d==d.id&&c.st!='out');if(c&&!d.at){const h=men['c'+c.id];return h?[h.g.position.x,2.75,h.g.position.z]:null}
  if(online(d)){if(d.st=='wait')return[CLOUD[0],CLOUD[1]+1.5,CLOUD[2],1];fly(d,d.t0/d.T,tmp);return[tmp.x,tmp.y+.45,tmp.z,1]}
  if(d.at){const[x,z]=seat(d.at,d.wi||0);return[x,2.4+FL(d.at),z]}return null}
+/* chữ Zzz trên đầu người ngủ trưa */
+const zz=[],naps=[];let zmat=null;function drawNaps(){for(let i=0;i<Math.max(zz.length,naps.length);i++){if(!zz[i]){if(!zmat){const c=document.createElement('canvas');c.width=128;c.height=96;const q=c.getContext('2d');q.lineJoin='round';q.textBaseline='alphabetic';for(const[f,x,y]of[[34,8,88],[46,36,68],[60,72,50]]){q.font=`800 ${f}px sans-serif`;q.lineWidth=9;q.strokeStyle='#ffffff';q.strokeText('z',x,y);q.fillStyle='#1d5fa8';q.fillText('z',x,y)}zmat=new V.SpriteMaterial({map:tex(c),depthTest:false,transparent:true})}zz[i]=new V.Sprite(zmat);scene.add(zz[i])}
+ const n=naps[i];zz[i].visible=!!n;if(n){zz[i].position.set(n[0]+.62,n[1]-.62+Math.sin(clock*1.3+i)*.09,n[2]);zz[i].scale.set(.8,.6,1)}}naps.length=0}
 function frame(dt,sdt,aim,fd){clock+=sdt;const live=new Set();
  for(const k of KEYS){const r=S.rooms[k];
-  r.w.forEach((w,i)=>{const id=k+i,h=person(id,id);live.add(id);
+  r.w.forEach((w,i)=>{if(w.st=='gone')return;const id=k+i,h=person(id,id);live.add(id);
+   if(w.st=='in'||w.st=='out'){const p=along(w.pts,w.t/w.T);h.g.position.set(p.x,.1+FL(k)+p.y,p.z);turn(h,p.r,sdt||dt);pose(h,'walk',sdt,'',clock);return}
    if(w.st=='cup'){const back=w.t>w.T+3,stay=w.t>=w.T&&!back,p=along(back?[...w.pts].reverse():w.pts,back?(w.t-w.T-3)/w.T:w.t/w.T);h.g.position.set(p.x,.1+FL(k),p.z);turn(h,stay?(w.wc&&WC[floorOf(k)]?WC[floorOf(k)][2]*PI/2:.25):p.r,sdt||dt);pose(h,stay?'stand':'walk',stay?dt:sdt,!w.wc&&w.t>=w.T+.6?'mug':w.wc&&stay?'wash':'',clock)}
-   else{const[x,z]=seat(k,i);h.g.position.set(x,.1+FL(k),z);turn(h,0,dt);pose(h,w.st=='work'?'type':'sit',dt,'',clock)}})}
+   else{const[x,z]=seat(k,i);h.g.position.set(x,.1+FL(k),z);turn(h,0,dt);const a=S.real&&w.act,nap=a=='rest'&&lag(k,i)%2==0;if(nap)naps.push([x,2.75+FL(k),z]);pose(h,w.st=='work'||a=='work'&&Math.sin(clock*.23+h.seed*3)>-.5?'type':'sit',dt,a=='eat'?'bowl':nap?'nap':a=='rest'?'phone':'',clock)}})}
  for(const c of S.cl){const id='c'+c.id,h=person(id,'c'+(c.id*5%6));live.add(id);
   if(c.st=='wait'){const[x,z]=slot(c.s,c.n);h.g.position.set(x,.1,z);turn(h,-.2,dt);pose(h,'stand',dt,'phone',clock)}
   else if(c.st=='talk'){const p=along(c.pts,1);h.g.position.set(p.x,.1,p.z);turn(h,PI,dt);pose(h,'stand',dt,'',clock)}
   else{const p=along(c.pts,c.t/c.T);h.g.position.set(p.x,.1,p.z);turn(h,p.r,sdt||dt);pose(h,'walk',sdt,'',clock)}}
  for(const id in men)if(!live.has(id)){scene.remove(men[id].g);delete men[id]}
+ drawNaps();
  // thẻ hồ sơ đang bay hoặc chờ trên hệ thống
  let n=0;const far=cur.d>34,big=far?1.5:1;S.docs.filter(online).forEach((d,i)=>{const p=packs[n]||pack();n++;p.g.visible=true;if(d.st=='wait')p.g.position.set(CLOUD[0]-.8+i*.8,CLOUD[1]+1.25+Math.sin(clock*2+i)*.08,CLOUD[2]+.2);else fly(d,d.t0/d.T,p.g.position);p.g.quaternion.copy(cam.quaternion);p.g.scale.setScalar(big*(fd&&fd.id==d.id?1.25:1));
   p.tr.forEach((m,j)=>{m.visible=d.st!='wait';if(m.visible)fly(d,(d.t0-(j+1)*.075)/d.T,m.position)})});for(;n<packs.length;n++){packs[n].g.visible=false;packs[n].tr.forEach(m=>m.visible=false)}
@@ -260,7 +268,11 @@ function frame(dt,sdt,aim,fd){clock+=sdt;const live=new Set();
  if(O.mode!='doc'||p){const tx=p?p[0]:F.t.x,ty=p?p[1]-1.2:0,tz=p?p[2]-.2:F.t.z,td=(p?(p[3]?19:Wd/Hg>1.15?13:14):F.d)/O.zoom,te=p?.5:F.el;cur.t.x+=(tx-cur.t.x)*e;cur.t.y+=(ty-cur.t.y)*e;cur.t.z+=(tz-cur.t.z)*e;cur.d+=(td-cur.d)*e;cur.el+=(te-cur.el)*e}
  cur.az+=((O.mode=='doc'?.24:O.az)+(O.spin||0)-cur.az)*e;draw()}
 function snap(){const F=fitd.all;Object.assign(cur,{d:F.d,az:O.az,el:F.el});cur.t.copy(F.t)}
-function season(q){const a=[['#fff1d6',2.1,'#ffffff',1.75],['#fff7e6',2.4,'#f2fbff',1.8],['#ffd9a0',2.3,'#fff0dc',1.6],['#ffcfa8',1.9,'#e4e6ff',1.55]][q];sun.color.set(a[0]);sun.intensity=a[1];hemi.color.set(a[2]);hemi.intensity=a[3]}
+/* ánh sáng theo giờ thật: [phút, màu nắng, độ nắng, màu trời, độ trời]; nắng lên từ phía biển */
+const SKY=[[0,'#9db4ea',.5,'#93a3da',.95],[290,'#9db4ea',.5,'#93a3da',.95],[345,'#ffb27d',1.1,'#c9c3ea',1.05],[430,'#ffe6c0',2,'#fffaf0',1.6],[690,'#fff7e6',2.4,'#f4fbff',1.8],[930,'#fff1d6',2.2,'#ffffff',1.7],[1035,'#ffb676',1.8,'#ffe3cf',1.3],[1085,'#e58a80',.75,'#a9a4dc',.9],[1130,'#9db4ea',.5,'#93a3da',.95],[1440,'#9db4ea',.5,'#93a3da',.95]].map(a=>[a[0],col(a[1]),a[2],col(a[3]),a[4]]);
+function daylight(m){let i=1;while(SKY[i][0]<m)i++;const a=SKY[i-1],b=SKY[i],u=(m-a[0])/(b[0]-a[0]);sun.color.copy(a[1]).lerp(b[1],u);sun.intensity=a[2]+(b[2]-a[2])*u;hemi.color.copy(a[3]).lerp(b[3],u);hemi.intensity=a[4]+(b[4]-a[4])*u;
+ const h=m<330||m>1110?.5:(m-330)/780;sun.position.set(13-26*h,19+8*Math.sin(h*PI),13)}
+function season(q){sun.position.set(-13,26,13);const a=[['#fff1d6',2.1,'#ffffff',1.75],['#fff7e6',2.4,'#f2fbff',1.8],['#ffd9a0',2.3,'#fff0dc',1.6],['#ffcfa8',1.9,'#e4e6ff',1.55]][q];sun.color.set(a[0]);sun.intensity=a[1];hemi.color.set(a[2]);hemi.intensity=a[3]}
 addEventListener('resize',resize);const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);resize();snap();season(0);
-return{frame,view,pick,season,O,snap,resize,where,cheer(k){for(const i of[0,1]){const h=men[k+i];if(h)h.cheer=1.3}},info:()=>gl.info.render}
+return{frame,view,pick,season,daylight,O,snap,resize,where,cheer(k){for(const i of[0,1]){const h=men[k+i];if(h)h.cheer=1.3}},info:()=>gl.info.render}
 }

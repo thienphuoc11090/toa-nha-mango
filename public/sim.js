@@ -20,7 +20,7 @@ const fromSeat=(k,i)=>{const[x,z]=seat(k,i),r=LAY[k];return[[x,z],[gap(k),z],[ga
 const link=(a,b)=>[...a,...lane(a[a.length-1][1],b[0][1]),...b];
 const size=p=>{let n=0;for(let i=1;i<p.length;i++)n+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return n};
 /* vị trí và hướng tại đoạn đường u (0..1) */
-function along(p,u){let n=size(p)*Math.max(0,Math.min(1,u));for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l&&(n<=l||i==p.length-1)){const t=Math.min(1,n/l);return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,r:Math.atan2(b[0]-a[0],b[1]-a[1])}}n-=l}const e=p[p.length-1];return{x:e[0],z:e[1],r:0}}
+function along(p,u){let n=size(p)*Math.max(0,Math.min(1,u));for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l&&(n<=l||i==p.length-1)){const t=Math.min(1,n/l);return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,y:(a[2]||0)+((b[2]||0)-(a[2]||0))*t,r:Math.atan2(b[0]-a[0],b[1]-a[1])}}n-=l}const e=p[p.length-1];return{x:e[0],z:e[1],y:e[2]||0,r:0}}
 
 let S, emit=()=>{};
 const fresh=()=>({v:5,year:1,q:0,t:0,on:false,auto:true,pause:false,sp:1,cash:60,rep:70,id:0,docs:[],cl:[],plan:[],sel:0,ok:0,bad:0,ok0:0,bad0:0,done:0,lost:0,earn:0,miss:{},hist:[],note:null,tut:false,
@@ -43,6 +43,9 @@ const leave=(c,pts)=>Object.assign(c,{st:'out',t:0,T:size(pts)/WALK,pts});
 function order(d,k){const c=d.at?null:S.cl.find(c=>c.d==d.id);d.to=k;d.try=0;d.age=0;d.st='move';d.t0=0;d.far=!!d.at&&LAY[d.at].s!=LAY[k].s;d.T=d.far?1.9:1.1;
  if(c&&LAY[k].s==c.s){const pts=link([slot(c.s,c.n),[SITE[c.s].x+.42,SITE[c.s].hall]],toRoom(k,c.id%2?.35:-.35));Object.assign(c,{st:'go',t:0,T:size(pts)/WALK,pts});d.T=c.T}}
 function done(d){S.done++;S.cash+=d.v;S.earn+=d.v;S.rep=Math.min(100,S.rep+d.rep);S.docs=S.docs.filter(x=>x!=d);emit('done',d)}
+/* rời bàn ra quầy minibar hoặc đi rửa tay; mỗi sàn một người mỗi lượt */
+const free=k=>!KEYS.some(q=>floorOf(q)==floorOf(k)&&S.rooms[q].w.some(v=>v.st=='cup'));
+function stroll(k,i,w){const wc=!!WC[floorOf(k)]&&Math.random()<.4,c=CUP[floorOf(k)],b=WC[floorOf(k)],pts=[...fromSeat(k,i),...(wc?[[gap(k),b[3]],[b[0]-b[2]*.75,b[3]],[b[0]+b[2]*.2,b[1]+WCZ]]:[[c[2],hall(LAY[k].z)],[c[2],c[3]]])];Object.assign(w,{st:'cup',wc,t:0,T:size(pts)/WALK,pts})}
 /* người và hồ sơ chuyển động, chạy cả lúc nghỉ giữa quý */
 function move(dt){
  for(const d of S.docs){if(d.st=='come'){d.t0+=dt;if(d.t0>=d.T)d.st='wait'}else if(d.st=='move'){d.t0+=dt;if(d.t0>=d.T){d.at=d.to;d.st='queue'}}}
@@ -55,10 +58,11 @@ function move(dt){
  for(const k of KEYS){const r=S.rooms[k];while(r.w.length<r.man)r.w.push({st:'sit',t:Math.random()*8});
   const que=S.docs.filter(d=>d.at==k&&d.st=='queue');
   r.w.forEach((w,i)=>{w.t+=dt;
+   if(S.real&&shift(k,i,w))return;
    if(w.st=='cup'){if(w.t>=w.T*2+3){w.st='sit';w.t=0}}
    else if(w.st=='work'){const d=doc(w.d);if(!d){w.st='sit';w.t=0}else if(S.real){if(w.t>=w.T||d.at!=k){w.st='sit';w.t=-2-Math.random()*4;if(d.st=='work'){d.st='queue';S.docs.push(S.docs.splice(S.docs.indexOf(d),1)[0])}}}else if(w.t>=w.T){w.st='sit';w.t=0;d.i++;d.age=0;d.wi=i;if(d.i>=d.s.length)done(d);else if(r.sop)order(d,d.s[d.i][0]);else d.st='wait'}}
    if(w.st=='sit'&&!(S.real&&w.t<0)){const at=que.findIndex(d=>can(k,i,d));if(at>=0){const d=que.splice(at,1)[0];d.st='work';d.wi=i;Object.assign(w,{st:'work',d:d.id,t:0,T:WORK*(r.sop?.7:1)});emit('work',{k,d})}
-    else if(w.t>9&&Math.random()<dt*.028&&KEYS.filter(q=>floorOf(q)==floorOf(k)&&S.rooms[q].w.some(v=>v.st=='cup')).length<1){const wc=!!WC[floorOf(k)]&&Math.random()<.4,c=CUP[floorOf(k)],b=WC[floorOf(k)],pts=[...fromSeat(k,i),...(wc?[[gap(k),b[3]],[b[0]-b[2]*.75,b[3]],[b[0]+b[2]*.2,b[1]+WCZ]]:[[c[2],hall(LAY[k].z)],[c[2],c[3]]])];Object.assign(w,{st:'cup',wc,t:0,T:size(pts)/WALK,pts})}}});
+    else if(w.t>9&&Math.random()<dt*.028&&free(k))stroll(k,i,w)}});
   const n=que.length;r.wait+=n*dt;r.all+=n*dt}
  if(S.auto)for(const d of S.docs)if(d.st=='wait'){d.age+=dt;if(d.age>.9){S.ok++;order(d,d.s[d.i][0])}}}
 function tick(dt){S.t+=dt;

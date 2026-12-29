@@ -46,3 +46,24 @@ function syncJobs(open){const old=new Map(S.docs.map(d=>[d.key,d]));let n=0;
   else if(d.at&&d.at!=j.k){d.st='move';d.to=j.k;d.t0=0;d.far=LAY[d.at].s!=LAY[j.k].s;d.T=1.9}
   else if(d.to&&d.to!=j.k&&!d.at)d.to=j.k;
   return Object.assign(d,{s,i:j.i,t:j.name,v:0,job:j})})}
+
+/* ---------- giờ làm thật, theo giờ Việt Nam (phút tính từ 0 giờ) ---------- */
+const HRS={am:450,noon:720,rest:750,pm:810,end:1020};
+const vnMin=()=>(Date.now()/6e4+420)%1440;
+const phase=(m=vnMin())=>m<HRS.am?'pre':m<HRS.noon?'am':m<HRS.pm?'lunch':m<HRS.end?'pm':'post';
+const PHASE={pre:'Chưa tới giờ',am:'Ca sáng',lunch:'Nghỉ trưa',pm:'Ca chiều',post:'Hết giờ làm'};
+/* mỗi người đến sớm và về trễ lệch nhau vài phút cho tự nhiên */
+const lag=(k,i)=>(KEYS.indexOf(k)*7+i*5)%11;
+function duty(k,i,m=vnMin()){if(m<HRS.am-lag(k,i)||m>=HRS.end+lag(k,i)*.7)return'gone';if(m<HRS.am||m>=HRS.end)return'idle';return m<HRS.noon||m>=HRS.pm?'work':m<HRS.rest?'eat':'rest'}
+/* đường từ bàn ra cửa; tầng 1 đi cầu thang bên phải xuống sảnh */
+function wayOut(k,i){const p=fromSeat(k,i),r=LAY[k];if(r.s!='N')return[...p,SITE[r.s].door];if(!r.y)return[...p,[0,hall(r.z)],[0,13]];
+ return[...p,[8.75,1.75],[9.5,2.45],[9.95,3.2],[9.95,6.4,-F1],[9.95,7.6,-F1],[0,7.6,-F1],[0,13,-F1]]}
+/* trả về true khi giờ giấc đã quyết định thay cho việc trên bàn */
+function shift(k,i,w){const q=w.act=duty(k,i),go=(st,pts)=>Object.assign(w,{st,t:0,T:size(pts)/WALK,pts});
+ if(!w.live){w.live=true;if(q=='gone')w.st='gone'}
+ if(w.st=='in'||w.st=='out'){if(w.t>=w.T){w.st=w.st=='in'?'sit':'gone';w.t=0}return true}
+ if(w.st=='gone'){if(q!='gone')go('in',wayOut(k,i).reverse());return true}
+ if(q!='work'&&w.st=='work'){const d=doc(w.d);if(d&&d.st=='work')d.st='queue';w.st='sit';w.t=0}
+ if(q=='work'||w.st=='cup')return false;
+ if(q=='gone')go('out',wayOut(k,i));else if(q=='rest'&&w.t>25&&Math.random()<.0006&&free(k))stroll(k,i,w);
+ return true}
