@@ -50,10 +50,17 @@ function syncJobs(open){const old=new Map(S.docs.map(d=>[d.key,d]));let n=0;
 /* ---------- giờ làm thật, theo giờ Việt Nam (phút tính từ 0 giờ) ---------- */
 const HRS={am:450,noon:720,rest:750,pm:810,end:1020};
 const vnMin=()=>(Date.now()/6e4+420)%1440;
-/* thứ trong tuần theo giờ Việt Nam: 0 là Chủ nhật, 6 là thứ Bảy; hai ngày này nghỉ */
-const vnDow=()=>(Math.floor((Date.now()/6e4+420)/1440)+4)%7, weekend=()=>vnDow()%6==0;
+/* nghỉ lễ năm 2027 theo lịch nhà nước: Tết và Quốc khánh theo Thông báo 11483/TB-BNV ngày 9/10/2026,
+   các ngày khác theo Điều 112 Bộ luật Lao động (sửa đổi 21/11/2026, thêm 27/7 và 24/11). Mỗi năm thêm lịch mới vào đây. */
+const HOL=[['2027-01-01','2027-01-01','Tết Dương lịch'],['2027-02-04','2027-02-10','Tết Nguyên đán'],['2027-04-16','2027-04-16','Giỗ Tổ Hùng Vương'],['2027-04-30','2027-05-03','lễ 30/4 và 1/5'],['2027-07-27','2027-07-27','Ngày Thương binh, Liệt sĩ'],['2027-09-02','2027-09-05','lễ Quốc khánh'],['2027-11-24','2027-11-24','Ngày Văn hóa Việt Nam']].map(([a,b,n])=>[Date.parse(a)/DAY,Date.parse(b)/DAY,n]);
+/* tên dịp nghỉ của ngày thứ d; ngày đi làm thì trống */
+const dow=d=>(d+4)%7, offName=d=>(HOL.find(h=>d>=h[0]&&d<=h[1])||[])[2]||(dow(d)%6?'':'cuối tuần');
+const openDay=d=>{do d++;while(offName(d));return d};
+const dayName=d=>['Chủ nhật','thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy'][dow(d)]+', '+dshow(d);
+const weekend=()=>!!offName(today());
 const phase=(m=vnMin())=>weekend()?'off':m<HRS.am?'pre':m<HRS.noon?'am':m<HRS.pm?'lunch':m<HRS.end?'pm':'post';
-const PHASE={pre:'Chưa tới giờ',am:'Ca sáng',lunch:'Nghỉ trưa',pm:'Ca chiều',post:'Hết giờ làm',off:'Nghỉ cuối tuần'};
+const PHASE={pre:'Chưa tới giờ',am:'Ca sáng',lunch:'Nghỉ trưa',pm:'Ca chiều',post:'Hết giờ làm',off:'Nghỉ'}
+const phaseName=ph=>ph=='off'?'Nghỉ '+offName(today()):PHASE[ph];;
 /* mỗi người đến sớm và về trễ lệch nhau vài phút cho tự nhiên */
 const lag=(k,i)=>(KEYS.indexOf(k)*7+i*5)%11;
 function duty(k,i,m=vnMin()){if(weekend()||m<HRS.am-lag(k,i)||m>=HRS.end+lag(k,i)*.7)return'gone';if(m<HRS.am||m>=HRS.end)return'idle';return m<HRS.noon||m>=HRS.pm?'work':m<HRS.rest?'eat':'rest'}
