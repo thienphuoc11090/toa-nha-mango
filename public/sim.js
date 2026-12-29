@@ -9,6 +9,8 @@ const PLACE={B:'Buôn Ma Thuột',N:'Nha Trang',H:'TP.HCM'}, placeOf=k=>PLACE[LA
 const SITE={B:{x:-5.2,door:[-5.2,-6.4],hall:-9.25},H:{x:5.2,door:[5.2,-6.4],hall:-9.25},N:{x:0,door:[0,13],hall:8.5}}, CLOUD=[0,3.4,-9.6];
 /* quầy cà phê: [x quầy, z quầy, x đứng, z đứng] theo từng sàn */
 const CUP={B:[-7.4,-9,-7.4,-9.7],H:[7.4,-9,7.4,-9.7],N0:[7.7,8.9,7.7,8.1],N1:[7.8,2.45,7.8,1.7]}, floorOf=k=>LAY[k].s=='N'?'N'+(LAY[k].y?1:0):LAY[k].s;
+/* nhà vệ sinh: [tâm x, mép sau z, phía bồn rửa (-1 trái, 1 phải), z lối vào]; bồn rửa ở WCZ sau mép sau */
+const WC={B:[-9.4,-12.2,-1,-9.7],H:[9.4,-12.2,1,-9.7],N0:[-10.25,4.2,-1,7.25],N1:[-10.25,-.9,-1,1.75]}, WCZ=2.9;
 const wide=k=>LAY[k].w>5, gap=k=>LAY[k].x+(wide(k)?0:-.3), hall=z=>z+2.35;
 const seat=(k,i)=>[LAY[k].x+(wide(k)?(i?1.3:-1.3):(i?.52:-1.12)),LAY[k].z-.62];
 const slot=(s,n)=>[SITE[s].x+(s=='N'?1.5:-1.2)+(n%4)*1.1,SITE[s].hall];
@@ -56,7 +58,7 @@ function move(dt){
    if(w.st=='cup'){if(w.t>=w.T*2+3){w.st='sit';w.t=0}}
    else if(w.st=='work'){const d=doc(w.d);if(!d){w.st='sit';w.t=0}else if(S.real){if(w.t>=w.T||d.at!=k){w.st='sit';w.t=-2-Math.random()*4;if(d.st=='work'){d.st='queue';S.docs.push(S.docs.splice(S.docs.indexOf(d),1)[0])}}}else if(w.t>=w.T){w.st='sit';w.t=0;d.i++;d.age=0;d.wi=i;if(d.i>=d.s.length)done(d);else if(r.sop)order(d,d.s[d.i][0]);else d.st='wait'}}
    if(w.st=='sit'&&!(S.real&&w.t<0)){const at=que.findIndex(d=>can(k,i,d));if(at>=0){const d=que.splice(at,1)[0];d.st='work';d.wi=i;Object.assign(w,{st:'work',d:d.id,t:0,T:WORK*(r.sop?.7:1)});emit('work',{k,d})}
-    else if(w.t>9&&Math.random()<dt*.028&&KEYS.filter(q=>floorOf(q)==floorOf(k)&&S.rooms[q].w.some(v=>v.st=='cup')).length<1){const c=CUP[floorOf(k)],pts=[...fromSeat(k,i),[c[2],hall(LAY[k].z)],[c[2],c[3]]];Object.assign(w,{st:'cup',t:0,T:size(pts)/WALK,pts})}}});
+    else if(w.t>9&&Math.random()<dt*.028&&KEYS.filter(q=>floorOf(q)==floorOf(k)&&S.rooms[q].w.some(v=>v.st=='cup')).length<1){const wc=Math.random()<.4,c=CUP[floorOf(k)],b=WC[floorOf(k)],pts=[...fromSeat(k,i),...(wc?[[gap(k),b[3]],[b[0]-b[2]*.75,b[3]],[b[0]+b[2]*.2,b[1]+WCZ]]:[[c[2],hall(LAY[k].z)],[c[2],c[3]]])];Object.assign(w,{st:'cup',wc,t:0,T:size(pts)/WALK,pts})}}});
   const n=que.length;r.wait+=n*dt;r.all+=n*dt}
  if(S.auto)for(const d of S.docs)if(d.st=='wait'){d.age+=dt;if(d.age>.9){S.ok++;order(d,d.s[d.i][0])}}}
 function tick(dt){S.t+=dt;
