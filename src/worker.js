@@ -19,7 +19,7 @@ async function jobs(e) {
   const r = await fetch(e.DIA_CHI_SHEET, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ khoa: e.KHOA_SHEET }) });
   const v = r.ok ? await r.json().catch(() => null) : null;
   if (!v || !Array.isArray(v.d)) throw new Error('nguon');
-  cache = { t: Date.now(), v: { d: v.d, m: v.m || [], phong: v.phong || {} } };
+  cache = { t: Date.now(), v: { d: v.d, m: v.m || [], k: v.k || [], phong: v.phong || {} } };
   return cache.v;
 }
 export default {

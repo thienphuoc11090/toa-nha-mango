@@ -39,3 +39,4 @@ const Q=[
 /* sale nào ngồi phòng nào khi xem việc thật; không có tên ở đây thì thuộc VP Nha Trang */
 const ROOM_OF={};
 const SHEET_ID='';
+const CRM_ID='';
